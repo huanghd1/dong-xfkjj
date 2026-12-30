@@ -1,4 +1,3 @@
-import { bindStick } from './stick.js';
 import { PALETTE } from './palette.js';
 import { COASTAL_CITIES, OASES, getCoastRadius } from './terrain.js';
 
@@ -20,9 +19,7 @@ export class RaceHUDAndInput {
 
     this.keys = new Set();
     this.touchState = {};
-    const unlock = () => this.callbacks.onFirstInteraction?.();
-    this.moveStick = bindStick('move-stick', unlock);
-    this.lookStick = bindStick('look-stick', unlock);
+    this.moveStick = {x:0,y:0,amount:0};
     this.hasDriven = false;
     this.toastTimer = 0;
 
@@ -33,6 +30,7 @@ export class RaceHUDAndInput {
     this.elSpeed = document.getElementById('hud-speed');
     this.elGear = document.getElementById('hud-gear');
     this.elBoostFill = document.getElementById('hud-boost-fill');
+    this.warpPad = document.getElementById('touch-warp');
     this.elSuspBars = [
       document.getElementById('susp-fl'),
       document.getElementById('susp-fr'),
@@ -290,8 +288,7 @@ export class RaceHUDAndInput {
   }
 
   _clearTouch() {
-    this.moveStick.reset();
-    this.lookStick.reset();
+    this.resetGestures?.();
     for (const [el, held] of this.padPointers) {
       held.clear();
       el.dataset.active = 'false';
@@ -304,18 +301,19 @@ export class RaceHUDAndInput {
     const t = this.touchState;
     const isTruck = playerPhysics.vehicleMode === 'truck';
 
-    const gas = (k.has('KeyW') || k.has('ArrowUp')) ? 1 : (t.brake ? 0 : this.moveStick.amount);
-    playerPhysics.controls.analog = this.moveStick.amount > 0 && !t.brake;
+    const drive = t.boost ? 1 : this.moveStick.amount;
+    const gas = (k.has('KeyW') || k.has('ArrowUp')) ? 1 : (t.brake ? 0 : drive);
+    playerPhysics.controls.analog = drive > 0 && !t.brake;
     const brake = (k.has('KeyS') || k.has('ArrowDown') || t.brake) ? 1 : 0;
     const left = (k.has('KeyA') || k.has('ArrowLeft')) ? 1 : 0;
     const right = (k.has('KeyD') || k.has('ArrowRight')) ? 1 : 0;
 
     // 回车键 Enter / NumpadEnter（兼容 Space / 移动端漂移键）= 双载具漂移
     const drift = k.has('Enter') || k.has('NumpadEnter') || k.has('Space') || Boolean(t.drift);
-    const ascend = !isTruck && (k.has('KeyE') || !!t.rise);
-    const descend = !isTruck && (k.has('KeyQ') || !!t.fall);
+    const ascend = !isTruck && k.has('KeyE');
+    const descend = !isTruck && k.has('KeyQ');
     // 长按 CapsLock = 2.3 倍速超频加速
-    const overdrive = k.has('CapsLock') || !!t.boost;
+    const overdrive = k.has('CapsLock') || (!!t.boost && !t.brake);
 
     playerPhysics.controls.throttle = gas;
     playerPhysics.controls.brake = brake;
@@ -396,6 +394,11 @@ export class RaceHUDAndInput {
       }
     }
 
+    const charging = player.boostFuel < .32 || player.warpCooldown > 0;
+    if(this.warpCharging !== charging){
+      this.warpCharging = charging;
+      this.warpPad.classList.toggle('charging',charging);
+    }
     if (this.elBoostFill) {
       this.elBoostFill.style.transform = `scaleX(${player.boostFuel.toFixed(3)})`;
     }

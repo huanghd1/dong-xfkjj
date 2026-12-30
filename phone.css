@@ -40,9 +40,20 @@
   backdrop-filter:none; -webkit-backdrop-filter:none;
 }
 .phone .hud-btn,.phone .telemetry-strip,.phone .tach-cluster,.phone #fly-info {
-  background-color:rgba(7,19,30,.69);border-color:#d5e7f333;color:#ebf6ff;
+  background:linear-gradient(160deg,rgba(9,28,41,.32),rgba(3,16,28,.48));
+  text-shadow:0 1px 3px #00101c,0 0 6px #00111b8a;
+  border-color:#d5e7f345;color:#f2f9ff;
 }
-.phone .hud-btn-accent {color:#ffdaad}
+.phone .hud-btn-accent {color:#dcfaff}
+.phone .hud-btn:active,.phone .hud-btn[aria-expanded=true] {background:#276582aa;border-color:#b6efff}
+.phone .utility-bar {gap:3px}
+.phone .utility-bar .hud-btn {padding:0 8px;border-radius:5px;font:600 12px system-ui,sans-serif}
+.phone .utility-bar .hud-btn[data-muted=true] {color:#ffc69f}
+.phone .metric-label {color:#ccedff}
+.phone .metric-val.accent {color:#e1f9ff}
+.phone .tach-cluster {background:linear-gradient(90deg,transparent,#04132069 24%,#04132069 76%,transparent);border:0}
+.phone .speed-unit {color:#dbf2ff}
+.phone .boost-fill {background:linear-gradient(90deg,#7cdaf3,#f2ffff)}
 .phone :is(.hud-hint,.susp-widget,.minimap-wrap,.gear-badge,.metric:nth-child(4)) {display:none}
 .phone .metric {padding-inline:7px}
 .phone .metric-val {font-size:13px;white-space:nowrap}
@@ -61,75 +72,62 @@
 .phone .sens-panel .pane {gap:8px}
 .phone .sens-panel .panel-tabs {flex-shrink:0}
 .phone #fly-info {position:static;min-inline-size:0;border-radius:7px}
-.phone .observing .telemetry-strip,.phone .observing .driving,.phone .truck .flight {display:none}
+.phone .observing .telemetry-strip,.phone .observing .touch-controls {display:none}
+.phone .clear-screen, .phone .clear-screen * {visibility:hidden;pointer-events:none}
 .phone .touch-controls {
-  --pad:clamp(46px,min(7.4cqw,calc(var(--height) * .148)),70px);
-  --gap:clamp(5px,1.1cqw,10px);
-  display:flex;bottom:var(--bottom);padding:0 var(--right) 0 var(--left);
-}
-.phone .touch-group {
-  display:flex;gap:calc(var(--gap) * 1.45);align-items:end;pointer-events:none;
-}
-.phone .touch-actions {
-  display:grid;grid-template-columns:repeat(2,var(--pad));grid-auto-rows:var(--pad);gap:var(--gap);
-}
-.phone .stick {
-  width:calc(2 * var(--pad) + var(--gap));aspect-ratio:1;position:relative;
-  border-radius:50%;touch-action:none;pointer-events:auto;display:grid;place-items:center;
-  border:1px solid #deefff85;color:white;background:radial-gradient(circle,#06192da6 35%,#08182869 60%,#10233795);
-  box-shadow:inset 0 1px 6px #07182b30,0 2px 8px #08172c31;
-}
-.phone .stick::before,.phone .stick::after {
-  content:"";position:absolute;inset:6%;border-radius:50%;pointer-events:none;
-}
-.phone .stick::before {
-  background:repeating-conic-gradient(from -1deg,#effaff99 0deg 2deg, transparent 2deg 45deg);
-  mask:radial-gradient(circle,transparent 56%,black 57%);
-  -webkit-mask:radial-gradient(circle,transparent 56%,black 57%);
-}
-.phone .stick::after {inset:20%;border:1px solid #f2faff33}
-.phone .stick span {
-  display:grid;place-items:center;border-radius:50%;background:linear-gradient(#3c586cde,#11293bec);
-  border:1px solid #ccedffe0;box-shadow:0 3px 8px #04152152,inset 0 1px 0 #ffffff52;z-index:1;
-  width:46%;aspect-ratio:1;font:600 12px system-ui,sans-serif;pointer-events:none;
-  transition:transform .14s ease-out;
-}
-.phone #look-stick span {background:linear-gradient(#405465ed,#213044ec)}
-.phone .stick.held {border-color:#b3eaff;background-color:#29617a63}
-.phone .stick.held span,.phone #look-stick.held span {
-  transition:none;background:linear-gradient(#c1f3ff,#84dafa);color:#0b2c40;border-color:#fff;
-}
-.phone .truck .touch-actions.driving {grid-template-columns:var(--pad)
+  --size:clamp(91px,min(14.4cqw,calc(var(--height) * .292)),140px);
+  display:block;inset:auto calc(var(--right) + 9px) calc(var(--bottom) + 5px) auto;
+  width:calc(var(--size) * 1.7);height:calc(var(--size) * 1.6);
+  padding:0;pointer-events:none;
 }
 .phone .touch-pad {
-  padding:0;min-width:44px;min-height:44px;pointer-events:auto;letter-spacing:0;
-  color:#f7fcff;border:1px solid #d6e6f078;border-radius:50%;font:600 13px system-ui,sans-serif;
-  background:linear-gradient(160deg,#17334a9c,#03101ec9);text-shadow:0 1px 3px #050e1b;
-  box-shadow:inset 0 1px 0 #e8f5ff38,0 2px 5px #07132226;
+  position:absolute;display:flex;flex-direction:column;gap:1px;
+  padding:0;min-width:44px;min-height:44px;width:calc(var(--size)*.51);aspect-ratio:1;
+  border-radius:50%;pointer-events:auto;touch-action:none; -webkit-touch-callout:none;
+  font:600 clamp(11px,1.42cqw,14px)/1.08 system-ui,sans-serif;letter-spacing:.035em;
+  background:radial-gradient(circle at 50% 40%,#0d223951 28%,#061a2d78 76%,#55768c63);
+  color:#f4fbff;border:1px solid #d6f0ffae;
+  box-shadow:inset 0 0 10px #8ec9ee25,0 1px 4px #00122355;
+  text-shadow:0 1px 3px #041724,0 0 5px #00101f;
+  transition:background-color .08s,border-color .08s;
 }
-.phone #touch-warp {border-color:#f9d8a2;color:#ffdfb7}
-.phone #touch-boost {border-color:#98eafd;background:linear-gradient(155deg,#247491df,#0a344cec)}
-.phone .touch-group .touch-pad[data-active=true] {
-  color:#031b2b;background:#b8efff;border-color:#fff;text-shadow:none;transform:scale(.95);
+.phone .touch-pad svg {
+  width:42%;height:42%;fill:none;stroke:currentColor;stroke-width:2;
+  stroke-linejoin:round;stroke-linecap:round;filter:drop-shadow(0 1px 2px #031c30);
+}
+.phone .touch-pad>* {pointer-events:none}
+.phone #touch-boost {
+  right:0;bottom:0;width:var(--size);border-color:#a5ecffd4;
+  background:radial-gradient(circle,#06334d4d 32%,#08375277 64%,#7accdd4d);
+  font-size:clamp(14px,1.8cqw,18px);letter-spacing:.12em;
+}
+.phone #touch-boost::before {
+  content:"";position:absolute;inset:5px;border:2px solid #aaebff99;
+  border-left-color:transparent;border-right-color:transparent;border-radius:50%;
+}
+.phone #touch-boost svg {height:40%;width:40%;stroke-width:3.4;color:#caf6ff}
+.phone #touch-warp {
+  width:calc(var(--size)*.57);right:calc(var(--size)*1.105);bottom:calc(var(--size)*.025);
+  border-color:#c5f5ffcc;
+}
+.phone #touch-warp.charging {opacity:.49}
+.phone #touch-drift {right:calc(var(--size)*.975);bottom:calc(var(--size)*.655)}
+.phone #touch-brake {right:calc(var(--size)*.445);bottom:calc(var(--size)*1.075)}
+.phone .touch-controls .touch-pad[data-active=true],.phone .touch-controls #touch-boost[data-active=true] {
+  background-color:#258fb9b8;border-color:#fff;color:white;
+  box-shadow:inset 0 0 16px #72e3ffaa,0 0 9px #36c5ff70;
 }
 .phone .hud-layer:has(#sens-panel:not([hidden])) .touch-controls {visibility:hidden}
-.phone .hud-toast {max-width:66cqw;text-align:center;white-space:normal;font-size:12px}
+.phone .hud-toast {max-width:60cqw;text-align:center;white-space:normal;font-size:12px}
 @container hud (inline-size <= 645px) {
   .phone .metric:not(:nth-child(3)) {display:none}
-  .phone .hud-btn {padding:0 5px}
-  .phone .utility-bar {gap:3px}
+  .phone .utility-bar .hud-btn {padding:0 5px}
   .phone #fly-caption {display:none}
-  .phone .touch-group {--gap:5px;--pad:46px}
 }
-@container hud (inline-size < 540px) {
-  .phone .tach-cluster {position:absolute;bottom:calc(var(--bottom) + 105px);padding:4px 6px}
-  .phone .touch-group {gap:5px}
-}
-@container hud (inline-size < 410px) {
-  .phone .touch-actions {grid-template-columns:var(--pad)}
-}
-@container hud (inline-size < 450px) {
-  .phone .telemetry-strip,.phone #fly-info,.phone .tach-cluster {display:none}
+@container hud (inline-size < 505px) {
+  .phone .hud-bottom {justify-content:start}
+  .phone .tach-cluster {padding:5px}
+  .phone .telemetry-strip,.phone #fly-info {display:none}
   .phone .hud-top {justify-content:center}
   .phone .utility-wrap {margin:0}
   .phone .utility-bar {flex-wrap:wrap}

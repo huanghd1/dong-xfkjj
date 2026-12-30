@@ -359,7 +359,8 @@ class BajaGame {
     const aimDir = this._getAimVector();
     if (this.hud.moveStick.amount > 0) {
       const yaw = this._stickHeading();
-      aimDir.set(Math.sin(yaw),0,Math.cos(yaw));
+      const pitch = Math.abs(this.camPitch)<.115 ? 0 : this.camPitch;
+      aimDir.set(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch));
     }
     const res = this.player.executeWarpBlink(this.terrain, this.terrain.field, aimDir);
     if (!res) {
@@ -562,6 +563,7 @@ class BajaGame {
     if (!cv) return;
 
     cv.addEventListener('pointerdown', (e) => {
+      if (touchDevice && e.pointerType !== 'mouse') return;
       if (this.isOrbitDragging || (e.pointerType === 'mouse' && e.button !== 0)) return;
       this.audio?.unlock();
       this.harborView=false;
@@ -593,7 +595,7 @@ class BajaGame {
     });
 
     const endDrag = (e) => {
-      if (this.orbitPointerId !== null && e.pointerId !== undefined && e.pointerId !== this.orbitPointerId) return;
+      if (this.orbitPointerId === null || (e.pointerId !== undefined && e.pointerId !== this.orbitPointerId)) return;
       this.isOrbitDragging = false;
       this.orbitPointerId = null;
       cv.classList.remove('is-dragging');
@@ -610,7 +612,7 @@ class BajaGame {
       this.orbitZoom = THREE.MathUtils.clamp(this.orbitZoom * Math.exp(e.deltaY * 0.0009), 0.52, 2.65);
     }, { passive: false });
 
-    cv.addEventListener('dblclick', () => {
+    this.recenterCamera = () => {
       if(this.show?.watching){this.camYaw=this.camPitch=0;this.orbitZoom=1;return;}
       const fwd = new THREE.Vector3(0, 0, 1).applyQuaternion(this.player.quaternion);
       this.camYaw = Math.atan2(fwd.x, fwd.z);
@@ -618,6 +620,9 @@ class BajaGame {
       this.orbitZoom = 1.0;
       this.hasUserAim = false;
       this.hud?.showToast('视角已回正', 0.9);
+    };
+    cv.addEventListener('dblclick', () => {
+      if (!touchDevice) this.recenterCamera();
     });
   }
 
@@ -710,7 +715,7 @@ class BajaGame {
 
   _stickHeading() {
     const stick=this.hud.moveStick;
-    return this.camYaw - Math.atan2(stick.x,-stick.y);
+    return stick.amount > 0 ? this.camYaw - Math.atan2(stick.x,-stick.y) : this.camYaw;
   }
 
   _applyAim() {
@@ -718,30 +723,24 @@ class BajaGame {
     if (Math.abs(ctrl.steer) > .05 && !this.isOrbitDragging) this.hasUserAim=false;
     ctrl.aimActive = ctrl.analog || this.hasUserAim;
     ctrl.aimYaw = ctrl.analog ? this._stickHeading() : this.camYaw;
-    // Keep altitude independent of looking around while driving with a thumb.
-    ctrl.aimPitch = ctrl.analog ? 0 : this.camPitch;
+    // A level band lets the ship skim the sea despite slight thumb jitter.
+    ctrl.aimPitch = ctrl.analog && Math.abs(this.camPitch)<.115 ? 0 : this.camPitch;
   }
 
   _stepPhysics(dt) {
     const playerInputActive = this.hud.applyPlayerControls(this.player);
-    const look = this.hud.lookStick;
-    if (look.amount > 0) {
+    // Hold the viewing axis stable while the ship turns under it.
+    if (this.player.controls.analog) {
       this.harborView = false;
       this.hasUserAim = true;
-      const gain = (.42 + .58*look.amount) * dt;
-      this.camYaw -= look.x * 1.52 * this.camSensX * gain;
-      this.camPitch = THREE.MathUtils.clamp(this.camPitch - look.y * .95 * this.camSensY *
-        (this.camInvertY ? -1 : 1) * gain, -.83, .92);
     }
-    // Hold the viewing axis stable while the ship turns under it.
-    if (this.player.controls.analog) this.hasUserAim = true;
     if (this.show) return this.show.step(dt,playerInputActive);
     this._applyAim();
 
     if (!this.raceStarted && playerInputActive) {
       this.raceStarted = true;
       document.getElementById('trials').hidden=true;
-      if(this.hud.toastTimer<=0)this.hud.showToast(touchDevice?'左杆移动 · 右杆环视':'W 前进 · Shift 瞬移 · C 切换视角',1.35);
+      if(this.hud.toastTimer<=0)this.hud.showToast(touchDevice?'左侧滑动移动 · 右侧滑动环视':'W 前进 · Shift 瞬移 · C 切换视角',1.35);
     }
 
     if (this.raceStarted) {
@@ -860,9 +859,9 @@ class BajaGame {
   }
 
   _updateCamera(dt, snap = false) {
-    const rear=this.hud.keys.has('KeyB')||!!this.hud.touchState.rear;
+    const rear=this.hud.keys.has('KeyB');
     if(this.rearView!==rear){this.rearView=rear;this.camInitialized=false;}
-    this.zoomFocus+=(Number(this.hud.keys.has('KeyZ')||!!this.hud.touchState.zoom)-this.zoomFocus)*(1-Math.exp(-dt*6.8));
+    this.zoomFocus+=(Number(this.hud.keys.has('KeyZ'))-this.zoomFocus)*(1-Math.exp(-dt*6.8));
     if(this.show?.watching)return this.show.camera(dt);
     const p = this.player;
     const mode = CAMERA_MODES[this.camModeIdx];

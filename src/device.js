@@ -1,3 +1,4 @@
+import { bindGestures } from './stick.js';
 // Keep the canvas and touch coordinates in the same landscape coordinate system.
 export const touchDevice = matchMedia('(pointer: coarse)').matches ||
   (navigator.maxTouchPoints > 1 && !matchMedia('(hover: hover)').matches);
@@ -13,6 +14,7 @@ rotateLayout();
 
 export function bindDisplay(game) {
   if (!touchDevice) return;
+  bindGestures(game);
   const button = document.getElementById('btn-fullscreen');
   const sync = () => {
     const full = Boolean(document.fullscreenElement);

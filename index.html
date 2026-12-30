@@ -8,11 +8,11 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <link rel="icon" href="./icon.svg" type="image/svg+xml">
     <link rel="manifest" href="./manifest.webmanifest">
-    <link rel="modulepreload" href="./build/game.js?v=2">
+    <link rel="modulepreload" href="./build/game.js?v=3">
     <link rel="preload" href="./assets/raptor-mobile.pack" as="fetch" crossorigin media="(pointer: coarse)">
     <title>DY-480 · 海岛飞行秀</title>
     <link rel="stylesheet" href="./styles.css" />
-    <link rel="stylesheet" href="./phone.css">
+    <link rel="stylesheet" href="./phone.css?v=3">
   </head>
   <body>
     <main class="viewport-shell">
@@ -63,6 +63,9 @@
               <button id="btn-mute" class="hud-btn" type="button" aria-label="开关音效" aria-pressed="false" data-muted="false">
                 <span class="btn-text">音效</span>
               </button>
+              <button id="btn-clear" class="hud-btn" type="button" title="隐藏全部界面，轻点画面恢复" aria-label="隐藏全部界面，轻点画面恢复" hidden>
+                <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 3l18 18M9.5 5.5A11 11 0 0 1 22 12a16 16 0 0 1-3 4M6 6.7A15 15 0 0 0 2 12a11.8 11.8 0 0 0 13.9 6.1M10 10a3 3 0 0 0 4 4"/></svg>
+              </button>
             </div>
 
             <!-- 镜头灵敏度实时调试面板（默认折叠不遮挡画面） -->
@@ -73,7 +76,7 @@
                 <button type="button" data-pane="light" aria-pressed="false">光影</button>
               </nav>
               <div class="pane" id="lens">
-              <small class="touch-help">左摇杆移动，推得越远加速越快。右摇杆环视，向前推左杆即可跟随镜头转向。双击画面回正。</small>
+              <small class="touch-help">左半屏滑动移动，右半屏滑动环视。飞行时上下滑动调整高度，双击右侧回正。点划线眼睛隐藏界面，轻点画面恢复。</small>
               <small class="key-help">按住 B 回看　·　按住 Z 拉近　·　J 精简仪表</small>
               <div class="sens-head">
                 <span class="sens-title">镜头灵敏度</span>
@@ -213,31 +216,28 @@
           </div>
         </footer>
 
-        <!-- 移动端触控区 -->
-        <div class="touch-controls" aria-label="移动端触控驾驶">
-          <div class="touch-group">
-            <div id="move-stick" class="stick driving" role="group" aria-label="左摇杆，360 度移动与油门"><span>移动</span></div>
-            <div class="touch-actions">
-              <button id="touch-rear" class="touch-pad" type="button">回看</button>
-              <button id="touch-zoom" class="touch-pad" type="button">拉近</button>
-              <button id="touch-brake" class="touch-pad driving" type="button">刹车</button>
-              <button id="touch-drift" class="touch-pad driving" type="button">漂移</button>
-            </div>
-          </div>
-          <div class="touch-group">
-            <div class="touch-actions driving">
-              <button id="touch-warp" class="touch-pad" type="button">瞬移</button>
-              <button id="touch-rise" class="touch-pad flight" type="button">上升</button>
-              <button id="touch-boost" class="touch-pad" type="button">加力</button>
-              <button id="touch-fall" class="touch-pad flight" type="button">下降</button>
-            </div>
-            <div id="look-stick" class="stick" role="group" aria-label="右摇杆，360 度环视与俯仰"><span>视角</span></div>
-          </div>
+        <div class="touch-controls" aria-label="驾驶操作">
+          <button id="touch-boost" class="touch-pad" type="button" aria-label="按住加力推进，滑动调方向">
+            <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 29 20 17 34 29M6 20 20 8 34 20"/><path d="m14 31 6-5 6 5" opacity=".62"/></svg>
+            <span>加力</span>
+          </button>
+          <button id="touch-warp" class="touch-pad" type="button" aria-label="瞬移">
+            <svg viewBox="0 0 32 32" aria-hidden="true"><path d="m18 2-13 17h9l-2 11 15-18h-10zM3 9h5M22 23h7"/></svg>
+            <span>瞬移</span>
+          </button>
+          <button id="touch-drift" class="touch-pad" type="button" aria-label="漂移">
+            <svg viewBox="0 0 32 32" aria-hidden="true"><path d="m10 12 3-8h7l3 8v4H10zM11 19c0 4-8 3-5 10m14-10c0 4-8 3-5 10M10 12h13"/></svg>
+            <span>漂移</span>
+          </button>
+          <button id="touch-brake" class="touch-pad" type="button" aria-label="刹车">
+            <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="10"/><path d="M5 7Q-1 16 5 25M27 7q6 9 0 18M16 10v7m0 4v.5"/></svg>
+            <span>刹车</span>
+          </button>
         </div>
       </div>
       <div id="loading" role="status"><strong>DY-480</strong><span>正在加载海岛</span></div>
     </main>
 
-    <script type="module" src="./build/game.js?v=2" onerror="document.querySelector('#loading span').textContent='加载失败，请用新版浏览器打开或刷新重试'"></script>
+    <script type="module" src="./build/game.js?v=3" onerror="document.querySelector('#loading span').textContent='加载失败，请用新版浏览器打开或刷新重试'"></script>
   </body>
 </html>
