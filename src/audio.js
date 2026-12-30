@@ -1,3 +1,4 @@
+import {bytes,retryAsset} from './load.js';
 export class BajaAudioEngine {
   constructor() {
     this.ctx = null;
@@ -153,9 +154,9 @@ export class BajaAudioEngine {
   async loadPropulsion(){
     const ctx=this.ctx;
     const read=async name=>{
-      const response=await fetch(new URL('../assets/'+name+'.wav',import.meta.url));
-      if(!response.ok)throw Error('Missing '+name);
-      return ctx.decodeAudioData(await response.arrayBuffer());
+      const decode=async ext=>ctx.decodeAudioData(await bytes(new URL('../assets/'+name+ext,import.meta.url)));
+      try { return await decode('.flac'); }
+      catch { return retryAsset(()=>decode('.wav')); }
     };
     const voice=(buffer,offset,pan)=>{
       const src=ctx.createBufferSource(),gain=ctx.createGain(),filter=ctx.createBiquadFilter();

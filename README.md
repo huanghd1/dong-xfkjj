@@ -38,3 +38,4 @@ npx -y esbuild@0.28.1 src/main.js --alias:three=./vendor/three/build/three.modul
 ```
 
 Three.js 的许可见 [LICENSE](vendor/three/LICENSE)。F-22 模型作者与来源见 [素材说明](assets/CREDITS.txt)。
+音效优先加载无损 FLAC，不支持解码的浏览器改用 WAV。两种尺寸的机体分别提供 gzip 压缩的 .pack 和未压缩的 .bin。更新机体数据时需要同步重新压缩对应文件。

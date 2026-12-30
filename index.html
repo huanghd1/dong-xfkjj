@@ -8,7 +8,8 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <link rel="icon" href="./icon.svg" type="image/svg+xml">
     <link rel="manifest" href="./manifest.webmanifest">
-    <link rel="modulepreload" href="./build/game.js">
+    <link rel="modulepreload" href="./build/game.js?v=2">
+    <link rel="preload" href="./assets/raptor-mobile.pack" as="fetch" crossorigin media="(pointer: coarse)">
     <title>DY-480 · 海岛飞行秀</title>
     <link rel="stylesheet" href="./styles.css" />
     <link rel="stylesheet" href="./phone.css">
@@ -237,6 +238,6 @@
       <div id="loading" role="status"><strong>DY-480</strong><span>正在加载海岛</span></div>
     </main>
 
-    <script type="module" src="./build/game.js" onerror="document.querySelector('#loading span').textContent='加载失败，请用新版浏览器打开或刷新重试'"></script>
+    <script type="module" src="./build/game.js?v=2" onerror="document.querySelector('#loading span').textContent='加载失败，请用新版浏览器打开或刷新重试'"></script>
   </body>
 </html>

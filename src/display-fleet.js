@@ -1,17 +1,43 @@
+import {bytes,retryAsset} from './load.js';
 import { touchDevice } from './device.js';
 import * as THREE from 'three';
 const V=THREE.Vector3;
 export const NUMBERS=['14','77','92','31','06'];
 let shared;
 const path=n=>new URL('../assets/raptor'+n,import.meta.url).href;
+async function geometryData(){
+  const name=touchDevice?'-mobile':'';
+  if (typeof DecompressionStream==='function') {
+    try {
+      const packed=await bytes(path(name+'.pack'));
+      const stream=new Blob([packed]).stream().pipeThrough(new DecompressionStream('gzip'));
+      const result=await new Response(stream).arrayBuffer();
+      const [vertices,indices]=new Uint32Array(result,0,2);
+      if(vertices && indices && result.byteLength===40+vertices*44+indices*2)return result;
+    } catch { /* The original uncompressed mesh also works on older WebKit. */ }
+  }
+  return retryAsset(()=>bytes(path(name+'.bin')));
+}
+
+// Geometry can fly as soon as it is decoded. The two paint maps bind later,
+// sharing the same texture objects across all five aircraft.
+function livery(name,flipY){
+  const base=document.createElement('canvas');
+  base.width=base.height=1;
+  const ctx=base.getContext('2d');
+  ctx.fillStyle='#bac1c6';ctx.fillRect(0,0,1,1);
+  const tex=new THREE.Texture(base);
+  tex.colorSpace=THREE.SRGBColorSpace;
+  tex.flipY=flipY;tex.anisotropy=touchDevice?2:4;tex.needsUpdate=true;
+  const loader=new THREE.ImageLoader();
+  retryAsset(()=>loader.loadAsync(path(name))).then(image=>{
+    tex.image=image;tex.needsUpdate=true;
+  }).catch(()=>console.warn('Aircraft paint unavailable',name));
+  return tex;
+}
 async function prototype(){
-  const loader=new THREE.TextureLoader();
-  const [data,paint,tail]=await Promise.all([
-    fetch(path(touchDevice?'-mobile.bin':'.bin')).then(r=>{if(!r.ok)throw Error('Raptor mesh');return r.arrayBuffer()}),
-    loader.loadAsync(path('-0.png')),loader.loadAsync(path('-1.png'))]);
-  paint.colorSpace=tail.colorSpace=THREE.SRGBColorSpace;
-  paint.flipY=false;tail.flipY=true;
-  paint.anisotropy=tail.anisotropy=touchDevice?2:4;
+  const data=await geometryData();
+  const paint=livery('-0.png',false),tail=livery('-1.png',true);
   const [count,n,...ranges]=new Uint32Array(data,0,10);
   const buffer=new THREE.InterleavedBuffer(new Float32Array(data,40,count*11),11);
   const g=new THREE.BufferGeometry();

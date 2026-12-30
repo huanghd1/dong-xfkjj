@@ -100,12 +100,12 @@ export class BajaTruckMesh {
     this.root.quaternion.copy(p.quaternion);
 
     const isTruck = p.vehicleMode === 'truck';
-    this.chassis.visible = !isTruck && !this.displayCraft;
+    this.chassis.visible = !isTruck && !this.displayCraft?.loaded;
     if(this.displayCraft){
       const k=this.displayCraft.loaded?(p.deployed||0):0;
       this.displayCraft.visible=k>.005;
       this.truckVisual.group.scale.set(1-.69*k,1-.82*k,1-.4*k);
-      this.truckVisual.group.visible=k<.995;
+      this.truckVisual.group.visible=this.displayCraft.loaded?k<.995:isTruck;
     }else this.truckVisual.group.visible=isTruck;
 
     if (this.truckVisual.group.visible) {
