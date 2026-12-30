@@ -1,0 +1,18 @@
+{
+  "name": "DY-480 海岛飞行秀",
+  "short_name": "DY-480",
+  "lang": "zh-CN",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#0a1823",
+  "theme_color": "#0a1823",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "type": "image/svg+xml",
+      "sizes": "any"
+    }
+  ]
+}

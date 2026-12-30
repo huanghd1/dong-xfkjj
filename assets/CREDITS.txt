@@ -1,0 +1,3 @@
+F-22 Raptor · Halcyon Studio
+https://studio.halcyons2.com/models/f22-raptor
+From the local APOGEE project, assets/raptor.glb. Optimized geometry, retractable gear removed, regrouped surfaces, new paint and engine lighting for DY-480.
